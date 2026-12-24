@@ -12,6 +12,15 @@ namespace Worker
 {
     public class Program
     {
+        public static (string voter_id, string vote) ParseVote(string json)
+        {
+
+            var data = JsonConvert.DeserializeAnonymousType(
+                json, definition
+            );
+
+            return (data.voter_id, data.vote);
+        }
         public static int Main(string[] args)
         {
             try
@@ -40,7 +49,7 @@ namespace Worker
                     string json = redis.ListLeftPopAsync("votes").Result;
                     if (json != null)
                     {
-                        var vote = JsonConvert.DeserializeAnonymousType(json, definition);
+                        var vote = ParseVote(json);
                         Console.WriteLine($"Processing vote for '{vote.vote}' by '{vote.voter_id}'");
                         // Reconnect DB if down
                         if (!pgsql.State.Equals(System.Data.ConnectionState.Open))
